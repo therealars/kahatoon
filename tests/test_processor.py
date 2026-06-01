@@ -28,7 +28,7 @@ class MailProcessorTest(unittest.TestCase):
 
             self.assertEqual(summary.total_files, 4)
             self.assertEqual(stats["total_files"], 4)
-            self.assertTrue((output / "spam_phishing" / "spam.txt").exists())
+            self.assertTrue((output / "spam" / "spam.txt").exists())
             self.assertTrue((output / "critical_incidents" / "critical.txt").exists())
             self.assertTrue((output / "empty_mail" / "empty.txt").exists())
             self.assertTrue((output / "attachments_or_binary" / "data.bin").exists())

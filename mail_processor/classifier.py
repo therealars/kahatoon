@@ -10,13 +10,14 @@ from .models import ClassificationResult, EmailMessage
 class KeywordRule:
     phrase: str
     weight: int
+    prefix: bool = False
 
 
 class RuleBasedClassifier:
-    """Transparent weighted classifier for hackathon mail sorting."""
+    #Классификатор ищет key ворды и по этому принципу распределяет письма по папкам
 
     RULES: dict[str, tuple[KeywordRule, ...]] = {
-        "spam_phishing": (
+        "spam": (
             KeywordRule("вы выиграли", 8),
             KeywordRule("iphone 15", 8),
             KeywordRule("exclusive offer", 8),
@@ -25,22 +26,25 @@ class RuleBasedClassifier:
             KeywordRule("подтвердите личность", 8),
             KeywordRule("аккаунт будет заблокирован", 8),
             KeywordRule("победителем розыгрыша", 8),
-            KeywordRule("получения приза", 7),
-            KeywordRule("банковской карты", 7),
+            KeywordRule("для получения приза", 8),
+            KeywordRule("приз", 4),
+            KeywordRule("банковской карты", 6),
+            KeywordRule("банковская карта", 6),
             KeywordRule("totally-not-spam", 8),
             KeywordRule("заблокирован", 4),
             KeywordRule("верификация аккаунта", 6),
         ),
         "monitoring_alerts": (
-            KeywordRule("[info]", 4),
+            KeywordRule("[info]", 5),
             KeywordRule("[warning]", 5),
-            KeywordRule("[critical]", 6),
+            KeywordRule("[critical]", 5),
             KeywordRule("healthcheck", 7),
             KeywordRule("disk usage", 7),
             KeywordRule("мониторинг", 6),
             KeywordRule("автоматическое уведомление", 5),
             KeywordRule("alert", 5),
             KeywordRule("cpu usage", 5),
+            KeywordRule("gpu usage", 5),
             KeywordRule("prod", 4),
         ),
         "critical_incidents": (
@@ -48,12 +52,12 @@ class RuleBasedClassifier:
             KeywordRule("критичный инцидент", 9),
             KeywordRule("массовый сбой", 9),
             KeywordRule("работа остановлена", 8),
-            KeywordRule("ошибка 500", 7),
-            KeywordRule("не отвечает", 5),
+            KeywordRule("работа приостановлена", 8),
+            KeywordRule("ошибка", 4),
+            KeywordRule("не отвечает", 6),
             KeywordRule("недоступен", 6),
             KeywordRule("не работает", 6),
             KeywordRule("падает", 6),
-            KeywordRule("у всех отдела", 5),
             KeywordRule("urgent", 3),
             KeywordRule("срочно", 3),
         ),
@@ -62,15 +66,17 @@ class RuleBasedClassifier:
             KeywordRule("нет доступа", 8),
             KeywordRule("выдать права", 8),
             KeywordRule("нужны права", 8),
+            KeywordRule("необходимы права", 8),
+            KeywordRule("нужен доступ", 8),
             KeywordRule("доступы для нового сотрудника", 8),
-            KeywordRule("после перевода", 5),
+            KeywordRule("доступ для нового сотрудника", 8),
             KeywordRule("vpn", 5),
             KeywordRule("gitlab", 5),
-            KeywordRule("confluence", 5),
             KeywordRule("1c", 5),
+            KeywordRule("confluence", 5),
             KeywordRule("аккаунт", 3),
         ),
-        "hardware_issues": (
+        "hardware": (
             KeywordRule("неисправность оборудования", 9),
             KeywordRule("нужна замена", 7),
             KeywordRule("сломался", 6),
@@ -79,6 +85,9 @@ class RuleBasedClassifier:
             KeywordRule("гарнитура", 5),
             KeywordRule("сканер", 5),
             KeywordRule("мышь", 5),
+            KeywordRule("монитор", 5),
+            KeywordRule("компьютер", 5),
+            KeywordRule("пк", 5),
             KeywordRule("устройство", 4),
             KeywordRule("ремонт", 4),
         ),
@@ -86,7 +95,8 @@ class RuleBasedClassifier:
             KeywordRule("после обновления", 7),
             KeywordRule("не запускается", 6),
             KeywordRule("зависает", 6),
-            KeywordRule("установкой", 5),
+            KeywordRule("после установки", 5),
+            KeywordRule("установк", 5, prefix=True),
             KeywordRule("браузер", 5),
             KeywordRule("chrome", 5),
             KeywordRule("zoom", 5),
@@ -96,13 +106,14 @@ class RuleBasedClassifier:
         ),
         "finance_documents": (
             KeywordRule("счет на оплату", 8),
-            KeywordRule("счёт на оплату", 8),
             KeywordRule("закрывающие документы", 8),
+            KeywordRule("эдо", 8),
+            KeywordRule("электронные документы", 8),
             KeywordRule("акт выполненных работ", 8),
             KeywordRule("статус оплаты", 7),
             KeywordRule("оплата по договору", 7),
-            KeywordRule("invoice", 5),
             KeywordRule("договору", 3),
+            KeywordRule("invoice", 5),
         ),
         "hr_requests": (
             KeywordRule("заявка на отпуск", 9),
@@ -113,17 +124,19 @@ class RuleBasedClassifier:
             KeywordRule("изменение графика", 8),
             KeywordRule("нового сотрудника", 5),
             KeywordRule("выход на работу", 5),
-            KeywordRule("отдел:", 3),
+            KeywordRule("отдел", 3),
         ),
         "document_workflow": (
             KeywordRule("на согласование", 8),
             KeywordRule("финальная версия", 8),
             KeywordRule("правки к", 7),
             KeywordRule("техническое задание", 7),
+            KeywordRule("тз", 4),
             KeywordRule("инструкция", 5),
             KeywordRule("договор", 5),
             KeywordRule("contract", 4),
             KeywordRule("docx", 3),
+            KeywordRule("версия", 3),
         ),
         "client_partner_requests": (
             KeywordRule("внешнего пользователя", 9),
@@ -131,13 +144,13 @@ class RuleBasedClassifier:
             KeywordRule("жалоба клиента", 8),
             KeywordRule("клиент", 5),
             KeywordRule("партнер", 5),
-            KeywordRule("партнёр", 5),
             KeywordRule("partner", 4),
             KeywordRule("тикет", 5),
             KeywordRule("api", 4),
         ),
         "meetings_newsletters": (
             KeywordRule("корпоративный дайджест", 9),
+            KeywordRule("корпоратив", 7),
             KeywordRule("полная версия дайджеста", 8),
             KeywordRule("обновления корпоративного портала", 7),
             KeywordRule("плановые технические работы", 8),
@@ -185,8 +198,7 @@ class RuleBasedClassifier:
             score = 0
             reasons: list[str] = []
             for rule in rules:
-                phrase = self._normalize(rule.phrase)
-                if phrase in text:
+                if self._matches_rule(text, rule):
                     score += rule.weight
                     reasons.append(rule.phrase)
 
@@ -214,3 +226,9 @@ class RuleBasedClassifier:
         normalized = text.lower().replace("ё", "е")
         normalized = re.sub(r"\s+", " ", normalized)
         return normalized.strip()
+
+    @classmethod
+    def _matches_rule(cls, text: str, rule: KeywordRule) -> bool:
+        phrase = re.escape(cls._normalize(rule.phrase))
+        right_boundary = "" if rule.prefix else r"(?!\w)"
+        return re.search(rf"(?<!\w){phrase}{right_boundary}", text) is not None

@@ -17,7 +17,6 @@ def build_parser() -> argparse.ArgumentParser:
         default="copy",
         help="copy keeps source files intact; move relocates them",
     )
-    parser.add_argument("--dry-run", action="store_true", help="Classify without writing files")
     return parser
 
 
@@ -29,7 +28,6 @@ def main(argv: list[str] | None = None) -> int:
         output_dir=args.output,
         log_dir=args.log_dir,
         mode=args.mode,
-        dry_run=args.dry_run,
     )
 
     print("Mail processing finished")

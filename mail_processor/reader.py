@@ -8,7 +8,7 @@ from .models import EmailMessage
 
 
 class MailReader:
-    """Reads real inbox files without assuming that every file is a valid email."""
+    #Читает входящие письма с учетом того, что могут быть некорректные или неподдерживаемые форматы
 
     TEXT_SUFFIXES = {".txt", ""}
     JSON_SUFFIXES = {".json"}

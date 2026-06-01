@@ -27,7 +27,6 @@ class MailProcessor:
         output_dir: Path,
         log_dir: Path,
         mode: str = "copy",
-        dry_run: bool = False,
     ) -> ProcessingSummary:
         if mode not in {"copy", "move"}:
             raise ValueError("mode must be either 'copy' or 'move'")
@@ -39,9 +38,8 @@ class MailProcessor:
         statuses: Counter[str] = Counter()
         rows: list[dict[str, str]] = []
 
-        if not dry_run:
-            output_dir.mkdir(parents=True, exist_ok=True)
-            log_dir.mkdir(parents=True, exist_ok=True)
+        output_dir.mkdir(parents=True, exist_ok=True)
+        log_dir.mkdir(parents=True, exist_ok=True)
 
         for path in files:
             message = self.reader.read(path)
@@ -50,13 +48,12 @@ class MailProcessor:
             statuses[message.read_status] += 1
 
             destination = output_dir / result.category / path.name
-            if not dry_run:
-                destination.parent.mkdir(parents=True, exist_ok=True)
-                destination = self._unique_destination(destination)
-                if mode == "copy":
-                    shutil.copy2(path, destination)
-                else:
-                    shutil.move(str(path), destination)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination = self._unique_destination(destination)
+            if mode == "copy":
+                shutil.copy2(path, destination)
+            else:
+                shutil.move(str(path), destination)
 
             rows.append(
                 {
@@ -74,9 +71,8 @@ class MailProcessor:
 
         log_file = log_dir / "processing_log.csv"
         stats_file = log_dir / "stats.json"
-        if not dry_run:
-            self._write_csv(log_file, rows)
-            self._write_stats(stats_file, files, categories, statuses, output_dir)
+        self._write_csv(log_file, rows)
+        self._write_stats(stats_file, files, categories, statuses, output_dir)
 
         return ProcessingSummary(
             total_files=len(files),

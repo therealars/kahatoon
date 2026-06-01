@@ -22,11 +22,11 @@ class RuleBasedClassifierTest(unittest.TestCase):
 
     def test_classifies_representative_categories(self) -> None:
         cases = [
-            ("Вы выиграли iPhone 15! Срочно подтвердите личность", "spam_phishing"),
+            ("Вы выиграли iPhone 15! Срочно подтвердите личность", "spam"),
             ("[WARNING] Disk usage > 80% на prod. healthcheck failed", "monitoring_alerts"),
             ("Критический инцидент: GitLab недоступен, работа остановлена", "critical_incidents"),
             ("Нужны права в VPN для нового сотрудника", "access_accounts"),
-            ("Неисправность оборудования: ноутбук не определяется системой", "hardware_issues"),
+            ("Неисправность оборудования: ноутбук не определяется системой", "hardware"),
             ("После обновления не запускается антивирус", "software_issues"),
             ("Закрывающие документы за март, счет на оплату", "finance_documents"),
             ("Больничный лист, period netrudosposobnosti 10 dney", "hr_requests"),
